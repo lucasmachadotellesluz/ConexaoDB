@@ -14,48 +14,33 @@ public class App {
     public static void main(String[] args) {
         // Exemplo de uso
         Scanner leitor = new Scanner(System.in); 
-        System.out.print("Digite o nome: ");
-        String nome = leitor.nextLine();
-        System.out.print("Digite o endereco: ");
-        String endereco = leitor.nextLine();
-        inserirCliente(nome, endereco);
-        listarClientes();
+        System.out.print("Digite o  id do cliente: ");
+        int id = leitor.nextInt();
+        listarClientes(id);
+        
     }
 
-    // 1. Método para Inserir (INSERT)
-    public static void inserirCliente(String nome, String endereco) {
-        String sql = "INSERT INTO cliente (nome, endereco) VALUES (?, ?)";
+
+    // 2. Método para Consultar (SELECT)
+    public static void listarClientes(int id) {
+        String sql = "SELECT id_cliente, nome, endereco FROM cliente where id_cliente = ?";
 
         try (Connection conn = DriverManager.getConnection(URL, USER, PASS);
             PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-            pstmt.setString(1, nome);
-            pstmt.setString(2, endereco);
-            pstmt.executeUpdate();
+            pstmt.setInt(1, id);
+            pstmt.execute();
 
-            System.out.println("Cliente inserido com sucesso!");
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if(rs.next()){
+                    
+                    String nome = rs.getString("nome");
+                    String endereco = rs.getString("endereco");
 
-        } catch (SQLException e) {
-            System.err.println("Erro ao inserir cliente: " + e.getMessage());
-        }
-    }
-
-    // 2. Método para Consultar (SELECT)
-    public static void listarClientes() {
-        String sql = "SELECT id_cliente, nome, endereco FROM cliente";
-
-        try (Connection conn = DriverManager.getConnection(URL, USER, PASS);
-            PreparedStatement pstmt = conn.prepareStatement(sql);
-            ResultSet rs = pstmt.executeQuery()) {
-
-            System.out.println("\n--- LISTA DE CLIENTES NO BANCO ---");
-            while (rs.next()) {
-                int id = rs.getInt("id_cliente");
-                String nome = rs.getString("nome");
-                String endereco = rs.getString("endereco");
-
-                System.out.printf("ID: %d | Nome: %s | Endereço: %s%n", id, nome, endereco);
+                    System.out.printf("Nome: %s | Endereço: %s%n", nome, endereco);
+                }
             }
+
 
         } catch (SQLException e) {
             System.err.println("Erro ao listar clientes: " + e.getMessage());
